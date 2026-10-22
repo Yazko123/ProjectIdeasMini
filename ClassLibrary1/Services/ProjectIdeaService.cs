@@ -1,48 +1,54 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using SchollLibraryMini.Web.Models;
 
-namespace SchollLibraryMini.Web.Models;
+namespace SchollLibraryMini.Web.Services;
 
-public enum Difficulty
+public class ProjectIdeaService : IProjectIdeaService
 {
-    Easy,
-    Medium,
-    Hard
-}
+    private readonly List<ProjectIdea> _ideas = new();
+    private readonly object _lock = new();
+    private int _nextId = 1;
 
-public static class DifficultyExtensions
-{
-    public static string ToBg(this Difficulty d) => d switch
+    public IReadOnlyList<string> Categories { get; } = new List<string>
     {
-        Difficulty.Easy => "Лесно",
-        Difficulty.Medium => "Средно",
-        Difficulty.Hard => "Трудно",
-        _ => d.ToString()
+        "Уеб", "Мобилни", "Игри", "Данни и AI", "IoT", "Друго"
     };
-}
 
-public class ProjectIdea
-{
-    public int Id { get; set; }
+    public ProjectIdeaService()
+    {
+        Add(new ProjectIdea { Title = "Тодо списък", Category = "Уеб", Difficulty = Difficulty.Easy, EstimatedHours = 6, Description = "Уеб приложение за задачи." });
+        Add(new ProjectIdea { Title = "Змия", Category = "Игри", Difficulty = Difficulty.Easy, EstimatedHours = 8, Description = "Класическата игра змия." });
+        Add(new ProjectIdea { Title = "Умна саксия", Category = "IoT", Difficulty = Difficulty.Hard, EstimatedHours = 40, Description = "Сензор за влага и помпа." });
+    }
 
-    [Display(Name = "Заглавие")]
-    [Required(ErrorMessage = "Заглавието е задължително.")]
-    [StringLength(100, MinimumLength = 3, ErrorMessage = "Заглавието трябва да е между 3 и 100 символа.")]
-    public string Title { get; set; } = string.Empty;
+    public void Add(ProjectIdea idea)
+    {
+        lock (_lock)
+        {
+            idea.Id = _nextId++;
+            idea.Title = idea.Title.Trim();
+            idea.Description = idea.Description.Trim();
+            _ideas.Add(idea);
+        }
+    }
 
-    [Display(Name = "Категория")]
-    [Required(ErrorMessage = "Изберете категория.")]
-    public string Category { get; set; } = string.Empty;
+    public IReadOnlyList<ProjectIdea> Search(string? title, string? category)
+    {
+        lock (_lock)
+        {
+            IEnumerable<ProjectIdea> query = _ideas;
 
-    [Display(Name = "Трудност")]
-    public Difficulty Difficulty { get; set; }
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                var term = title.Trim();
+                query = query.Where(i => i.Title.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
 
-    [Display(Name = "Приблизителен брой часове")]
-    [Required(ErrorMessage = "Въведете брой часове.")]
-    [Range(1, 1000, ErrorMessage = "Часовете трябва да са положително число (1–1000).")]
-    public int? EstimatedHours { get; set; }
+            if (!string.IsNullOrWhiteSpace(category))
+            {
+                query = query.Where(i => i.Category == category);
+            }
 
-    [Display(Name = "Описание")]
-    [Required(ErrorMessage = "Описанието е задължително.")]
-    [StringLength(1000, ErrorMessage = "Максимум 1000 символа.")]
-    public string Description { get; set; } = string.Empty;
+            return query.OrderBy(i => i.Title).ToList();
+        }
+    }
 }
