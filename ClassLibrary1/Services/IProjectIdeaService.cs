@@ -1,10 +1,14 @@
-﻿using SchollLibraryMini.Web.Models;
+﻿using ProjectIdeasMini.Data.Entities;
+using ProjectIdeasMini.Data.Enums;
 
-namespace SchollLibraryMini.Web.Services;
-
-public interface IProjectIdeaService
+namespace ProjectIdeasMini.Data.Services
 {
-    IReadOnlyList<string> Categories { get; }
-    IReadOnlyList<ProjectIdea> Search(string? title, string? category);
-    void Add(ProjectIdea idea);
+    public interface IProjectIdeaService
+    {
+        Task<IEnumerable<ProjectIdea>> GetAllAsync(string? searchTitle, ProjectCategory? category);
+        Task<ProjectIdea?> GetByIdAsync(int id);
+        Task AddAsync(ProjectIdea projectIdea);
+        Task UpdateAsync(ProjectIdea projectIdea);
+        Task DeleteAsync(int id);
+    }
 }

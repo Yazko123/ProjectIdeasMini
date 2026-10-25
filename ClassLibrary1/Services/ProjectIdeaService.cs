@@ -1,54 +1,60 @@
-﻿using SchollLibraryMini.Web.Models;
+﻿using Microsoft.EntityFrameworkCore;
+using ProjectIdeasMini.Data.Entities;
+using ProjectIdeasMini.Data.Enums;
 
-namespace SchollLibraryMini.Web.Services;
-
-public class ProjectIdeaService : IProjectIdeaService
+namespace ProjectIdeasMini.Data.Services
 {
-    private readonly List<ProjectIdea> _ideas = new();
-    private readonly object _lock = new();
-    private int _nextId = 1;
-
-    public IReadOnlyList<string> Categories { get; } = new List<string>
+    public class ProjectIdeaService : IProjectIdeaService
     {
-        "Уеб", "Мобилни", "Игри", "Данни и AI", "IoT", "Друго"
-    };
+        private readonly ProjectIdeasDbContext _context;
 
-    public ProjectIdeaService()
-    {
-        Add(new ProjectIdea { Title = "Тодо списък", Category = "Уеб", Difficulty = Difficulty.Easy, EstimatedHours = 6, Description = "Уеб приложение за задачи." });
-        Add(new ProjectIdea { Title = "Змия", Category = "Игри", Difficulty = Difficulty.Easy, EstimatedHours = 8, Description = "Класическата игра змия." });
-        Add(new ProjectIdea { Title = "Умна саксия", Category = "IoT", Difficulty = Difficulty.Hard, EstimatedHours = 40, Description = "Сензор за влага и помпа." });
-    }
-
-    public void Add(ProjectIdea idea)
-    {
-        lock (_lock)
+        public ProjectIdeaService(ProjectIdeasDbContext context)
         {
-            idea.Id = _nextId++;
-            idea.Title = idea.Title.Trim();
-            idea.Description = idea.Description.Trim();
-            _ideas.Add(idea);
+            _context = context;
         }
-    }
 
-    public IReadOnlyList<ProjectIdea> Search(string? title, string? category)
-    {
-        lock (_lock)
+        public async Task<IEnumerable<ProjectIdea>> GetAllAsync(string? searchTitle, ProjectCategory? category)
         {
-            IEnumerable<ProjectIdea> query = _ideas;
+            var query = _context.ProjectIdeas.AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(title))
+            if (!string.IsNullOrEmpty(searchTitle))
             {
-                var term = title.Trim();
-                query = query.Where(i => i.Title.Contains(term, StringComparison.OrdinalIgnoreCase));
+                query = query.Where(p => p.Title.Contains(searchTitle));
             }
 
-            if (!string.IsNullOrWhiteSpace(category))
+            if (category.HasValue)
             {
-                query = query.Where(i => i.Category == category);
+                query = query.Where(p => p.Category == category.Value);
             }
 
-            return query.OrderBy(i => i.Title).ToList();
+            return await query.ToListAsync();
+        }
+
+        public async Task<ProjectIdea?> GetByIdAsync(int id)
+        {
+            return await _context.ProjectIdeas.FindAsync(id);
+        }
+
+        public async Task AddAsync(ProjectIdea projectIdea)
+        {
+            await _context.ProjectIdeas.AddAsync(projectIdea);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task UpdateAsync(ProjectIdea projectIdea)
+        {
+            _context.ProjectIdeas.Update(projectIdea);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            var projectIdea = await GetByIdAsync(id);
+            if (projectIdea != null)
+            {
+                _context.ProjectIdeas.Remove(projectIdea);
+                await _context.SaveChangesAsync();
+            }
         }
     }
 }
