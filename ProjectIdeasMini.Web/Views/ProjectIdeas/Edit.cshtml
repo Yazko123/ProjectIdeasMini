@@ -1,0 +1,18 @@
+@model ProjectIdea
+@{
+    ViewData["Title"] = "Редактиране";
+}
+
+<h1>Редактирай проектна идея</h1>
+
+<form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Form" model="Model" />
+
+    <button type="submit" class="btn btn-primary my-3">Запази промените</button>
+    <a asp-action="Index" class="btn btn-secondary my-3">Назад</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

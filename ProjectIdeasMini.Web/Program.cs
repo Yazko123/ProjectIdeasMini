@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
-using ProjectIdeasMini.Data; 
+using ProjectIdeasMini.Data;
+using ProjectIdeasMini.Data.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,9 +9,21 @@ builder.Services.AddDbContext<ProjectIdeasDbContext>(options =>
     options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<IProjectIdeaService, ProjectIdeaService>();
+
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
+
+builder.Services.AddControllersWithViews(options =>
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ProjectIdeasDbContext>();
+    db.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {

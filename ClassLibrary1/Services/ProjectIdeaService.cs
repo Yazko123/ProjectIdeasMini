@@ -17,9 +17,10 @@ namespace ProjectIdeasMini.Data.Services
         {
             var query = _context.ProjectIdeas.AsQueryable();
 
-            if (!string.IsNullOrEmpty(searchTitle))
+            if (!string.IsNullOrWhiteSpace(searchTitle))
             {
-                query = query.Where(p => p.Title.Contains(searchTitle));
+                var term = searchTitle.Trim();
+                query = query.Where(p => p.Title.Contains(term));
             }
 
             if (category.HasValue)
@@ -27,7 +28,7 @@ namespace ProjectIdeasMini.Data.Services
                 query = query.Where(p => p.Category == category.Value);
             }
 
-            return await query.ToListAsync();
+            return await query.OrderBy(p => p.Title).ToListAsync();
         }
 
         public async Task<ProjectIdea?> GetByIdAsync(int id)

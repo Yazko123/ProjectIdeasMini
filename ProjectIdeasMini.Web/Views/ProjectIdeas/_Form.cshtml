@@ -1,0 +1,34 @@
+@model ProjectIdea
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="form-group mb-3">
+    <label asp-for="Title" class="form-label"></label>
+    <input asp-for="Title" class="form-control" placeholder="въведете заглавието на идеята" />
+    <span asp-validation-for="Title" class="text-danger"></span>
+</div>
+
+<div class="form-group mb-3">
+    <label asp-for="Category" class="form-label"></label>
+    <select asp-for="Category" asp-items="Html.GetEnumSelectList<ProjectCategory>()" class="form-select"></select>
+    <span asp-validation-for="Category" class="text-danger"></span>
+</div>
+
+<div class="form-group mb-3">
+    <label asp-for="Difficulty" class="form-label"></label>
+    <select asp-for="Difficulty" asp-items="Html.GetEnumSelectList<ProjectDifficulty>()" class="form-select"></select>
+    <span asp-validation-for="Difficulty" class="text-danger"></span>
+</div>
+
+<div class="form-group mb-3">
+    <label asp-for="EstimatedHours" class="form-label"></label>
+    <input asp-for="EstimatedHours" type="number" min="1" class="form-control" />
+    <small class="form-text text-muted">Броят часове трябва да е положително число.</small>
+    <span asp-validation-for="EstimatedHours" class="text-danger d-block"></span>
+</div>
+
+<div class="form-group mb-3">
+    <label asp-for="Description" class="form-label"></label>
+    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    <span asp-validation-for="Description" class="text-danger"></span>
+</div>

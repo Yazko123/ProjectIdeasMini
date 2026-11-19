@@ -1,0 +1,27 @@
+@model ProjectIdea
+@{
+    ViewData["Title"] = "Изтриване";
+}
+
+<h1>Изтриване на идея</h1>
+
+<div class="alert alert-warning">Сигурни ли сте, че искате да изтриете тази идея?</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Заглавие</dt>
+    <dd class="col-sm-9">@Model.Title</dd>
+
+    <dt class="col-sm-3">Категория</dt>
+    <dd class="col-sm-9">@Model.Category.GetDisplayName()</dd>
+
+    <dt class="col-sm-3">Трудност</dt>
+    <dd class="col-sm-9">@Model.Difficulty.GetDisplayName()</dd>
+
+    <dt class="col-sm-3">Часове</dt>
+    <dd class="col-sm-9">@Model.EstimatedHours</dd>
+</dl>
+
+<form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+    <button type="submit" class="btn btn-danger">Изтрий</button>
+    <a asp-action="Index" class="btn btn-secondary">Отказ</a>
+</form>
