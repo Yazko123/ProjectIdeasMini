@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using ProjectIdeasMini.Data;
 using ProjectIdeasMini.Data.Services;
@@ -18,7 +19,19 @@ builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(o
     options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 
 builder.Services.AddControllersWithViews(options =>
-    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+{
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+    // Глобална CSRF защита: изисква валиден antiforgery token за POST и другите
+    // методи извън GET, HEAD, OPTIONS и TRACE.
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+
+    // Съобщения на български при стойности, които не могат да се преобразуват (напр. "abc" за число).
+    var messages = options.ModelBindingMessageProvider;
+    messages.SetAttemptedValueIsInvalidAccessor((value, field) => $"Стойността „{value}“ не е валидна за полето „{field}“.");
+    messages.SetValueMustBeANumberAccessor(field => $"Полето „{field}“ трябва да е число.");
+    messages.SetValueMustNotBeNullAccessor(value => $"Стойността „{value}“ не е валидна.");
+});
 
 var app = builder.Build();
 

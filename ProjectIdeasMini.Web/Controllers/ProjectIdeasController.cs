@@ -44,7 +44,6 @@ namespace ProjectIdeasMini.Web.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ProjectIdeaCreateViewModel model)
         {
             // 1) Грешки от свързването и атрибутите за валидация.
@@ -79,7 +78,6 @@ namespace ProjectIdeasMini.Web.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, ProjectIdea idea)
         {
             if (id != idea.Id)
@@ -120,7 +118,6 @@ namespace ProjectIdeasMini.Web.Controllers
         }
 
         [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _service.DeleteAsync(id);
