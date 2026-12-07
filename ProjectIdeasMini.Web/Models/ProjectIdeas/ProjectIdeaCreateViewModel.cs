@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using ProjectIdeasMini.Data.Enums;
+using ProjectIdeasMini.Web.Validation.Text;
 
 namespace ProjectIdeasMini.Web.Models.ProjectIdeas
 {
@@ -9,6 +10,7 @@ namespace ProjectIdeasMini.Web.Models.ProjectIdeas
         [Display(Name = "Заглавие")]
         [Required(ErrorMessage = "Заглавието е задължително.")]
         [StringLength(100, MinimumLength = 3, ErrorMessage = "Заглавието трябва да е между {2} и {1} символа.")]
+        [MinLetters(3)]
         public string Title { get; set; } = string.Empty;
 
         [Display(Name = "Категория")]
