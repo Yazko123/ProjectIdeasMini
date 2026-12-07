@@ -11,6 +11,9 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddScoped<IProjectIdeaService, ProjectIdeaService>();
 
+// AutoMapper открива профилите (наследници на Profile) от Web проекта.
+builder.Services.AddAutoMapper(cfg => { }, typeof(Program));
+
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
     options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 
