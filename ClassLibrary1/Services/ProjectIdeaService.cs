@@ -37,12 +37,6 @@ namespace ProjectIdeasMini.Data.Services
             return await _context.ProjectIdeas.FindAsync(id);
         }
 
-        public async Task AddAsync(ProjectIdea projectIdea)
-        {
-            await _context.ProjectIdeas.AddAsync(projectIdea);
-            await _context.SaveChangesAsync();
-        }
-
         // Създава ентитито от DTO и го записва в базата.
         public async Task CreateAsync(ProjectIdeaCreateDto dto)
         {
