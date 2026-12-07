@@ -1,17 +1,22 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using AutoMapper;
+using Microsoft.AspNetCore.Mvc;
 using ProjectIdeasMini.Data.Entities;
 using ProjectIdeasMini.Data.Enums;
 using ProjectIdeasMini.Data.Services;
+using ProjectIdeasMini.Data.Services.Dtos;
+using ProjectIdeasMini.Web.Models.ProjectIdeas;
 
 namespace ProjectIdeasMini.Web.Controllers
 {
     public class ProjectIdeasController : Controller
     {
         private readonly IProjectIdeaService _service;
+        private readonly IMapper _mapper;
 
-        public ProjectIdeasController(IProjectIdeaService service)
+        public ProjectIdeasController(IProjectIdeaService service, IMapper mapper)
         {
             _service = service;
+            _mapper = mapper;
         }
 
         public async Task<IActionResult> Index(string? search, ProjectCategory? category)
@@ -35,19 +40,30 @@ namespace ProjectIdeasMini.Web.Controllers
 
         public IActionResult Create()
         {
-            return View(new ProjectIdea { EstimatedHours = 1 });
+            return View(new ProjectIdeaCreateViewModel());
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(ProjectIdea idea)
+        public async Task<IActionResult> Create(ProjectIdeaCreateViewModel model)
         {
+            // 1) Грешки от свързването и атрибутите за валидация.
             if (!ModelState.IsValid)
             {
-                return View(idea);
+                return View(model);
             }
 
-            await _service.AddAsync(idea);
+            // 2) Допълнителна проверка чрез сервиза (информация от базата).
+            if (await _service.TitleExistsAsync(model.Title))
+            {
+                ModelState.AddModelError(string.Empty, "Идея с това заглавие вече съществува.");
+                return View(model);
+            }
+
+            // 3) Преобразуване към DTO и запис чрез сервиза.
+            var dto = _mapper.Map<ProjectIdeaCreateDto>(model);
+            await _service.CreateAsync(dto);
+
             TempData["Message"] = "Идеята беше добавена успешно.";
             return RedirectToAction(nameof(Index));
         }
