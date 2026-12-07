@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ProjectIdeasMini.Data.Entities;
 using ProjectIdeasMini.Data.Enums;
+using ProjectIdeasMini.Data.Services.Dtos;
 
 namespace ProjectIdeasMini.Data.Services
 {
@@ -38,6 +39,22 @@ namespace ProjectIdeasMini.Data.Services
 
         public async Task AddAsync(ProjectIdea projectIdea)
         {
+            await _context.ProjectIdeas.AddAsync(projectIdea);
+            await _context.SaveChangesAsync();
+        }
+
+        // Създава ентитито от DTO и го записва в базата.
+        public async Task CreateAsync(ProjectIdeaCreateDto dto)
+        {
+            var projectIdea = new ProjectIdea
+            {
+                Title = dto.Title.Trim(),
+                Category = dto.Category,
+                Difficulty = dto.Difficulty,
+                EstimatedHours = dto.EstimatedHours,
+                Description = dto.Description?.Trim() ?? string.Empty
+            };
+
             await _context.ProjectIdeas.AddAsync(projectIdea);
             await _context.SaveChangesAsync();
         }
