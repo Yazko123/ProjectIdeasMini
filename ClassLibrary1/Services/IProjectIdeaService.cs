@@ -10,6 +10,7 @@ namespace ProjectIdeasMini.Data.Services
         Task<ProjectIdea?> GetByIdAsync(int id);
         Task AddAsync(ProjectIdea projectIdea);
         Task CreateAsync(ProjectIdeaCreateDto dto);
+        Task<bool> TitleExistsAsync(string title);
         Task UpdateAsync(ProjectIdea projectIdea);
         Task DeleteAsync(int id);
     }

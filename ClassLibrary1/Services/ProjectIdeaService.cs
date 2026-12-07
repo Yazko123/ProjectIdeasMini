@@ -59,6 +59,18 @@ namespace ProjectIdeasMini.Data.Services
             await _context.SaveChangesAsync();
         }
 
+        // Проверява в базата дали вече има идея със същото заглавие.
+        public async Task<bool> TitleExistsAsync(string title)
+        {
+            if (string.IsNullOrWhiteSpace(title))
+            {
+                return false;
+            }
+
+            var normalized = title.Trim();
+            return await _context.ProjectIdeas.AnyAsync(p => p.Title == normalized);
+        }
+
         public async Task UpdateAsync(ProjectIdea projectIdea)
         {
             _context.ProjectIdeas.Update(projectIdea);
